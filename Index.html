@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gen Z Meme Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto Flex', sans-serif;
+            transition: background 0.5s ease;
+            background: #f0f0f0;
+            color: #1a1a1a;
+        }
+        body.dark {
+            background: #1a1a1a;
+            color: #f5f5f5;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4" style="background: linear-gradient(135deg, #A855F7, #EC4899);">
+
+    <div class="absolute top-4 right-4 flex items-center space-x-2">
+        <span class="text-sm font-semibold text-gray-800 dark:text-gray-200">Dark Mode</span>
+        <button id="themeToggle" aria-label="Toggle dark mode" class="w-10 h-5 flex items-center rounded-full bg-gray-300 dark:bg-gray-700 transition-colors duration-200">
+            <div class="w-4 h-4 rounded-full bg-white shadow-md transform translate-x-1 transition-transform duration-200"></div>
+        </button>
+    </div>
+
+    <div class="w-full max-w-2xl bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-6 md:p-8 mb-8 text-center transition-transform duration-200 hover:scale-105">
+        <h1 class="text-3xl md:text-5xl font-black text-indigo-700 dark:text-purple-400 text-center mb-4">Gen Z Meme Generator</h1>
+        <p class="text-center text-gray-600 dark:text-gray-400 mb-8 max-w-xl mx-auto">
+            Feeling a little ✨delulu✨? Click the button to get some new brainrot to post.
+        </p>
+        <div id="meme-output" role="status" aria-live="polite" class="text-xl md:text-2xl font-semibold mb-6 p-4 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 border-2 border-dashed border-purple-500 dark:border-purple-300 whitespace-pre-line leading-relaxed cursor-pointer">
+            Ready to get started?
+        </div>
+        <button id="generateBtn" aria-label="Generate a new meme" class="py-3 px-8 text-lg font-bold rounded-full bg-pink-500 text-white shadow-lg transition-all hover:bg-pink-600 hover:shadow-xl">
+            GENERATE MEME
+        </button>
+    </div>
+
+    <!-- Copy Notification -->
+    <div id="copy-notification" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-sm px-4 py-2 rounded-full shadow-lg opacity-0 transition-opacity duration-300">
+        Copied to clipboard!
+    </div>
+
+    <script>
+        const memeOutput = document.getElementById("meme-output");
+        const generateBtn = document.getElementById("generateBtn");
+        const themeToggle = document.getElementById("themeToggle");
+        const body = document.body;
+        const copyNotification = document.getElementById("copy-notification");
+
+        const memes = [
+            "My last two brain cells are fighting and one is singing 'Baby Shark'.",
+            "This is my villain era. I'm going to take over the world, but first, a nap.",
+            "My plants are silently judging me. I'm choosing to ignore it.",
+            "My coffee has iced me out, no cap. I guess we're in a situationship.",
+            "Just saw a dog with a backpack. I think I'm cooked.",
+            "My brain is buffering. Please wait. I’m giving.",
+            "I’m trying to main character my way out of this, but the plot is mid. 💀",
+            "That song is now living rent-free in my head. I have been evicted from my own thoughts.",
+            "I'm in a delusionship with my homework, and it's giving me trust issues.",
+            "Me: *casually existing*. The universe: vibe check.",
+            "I'm trying to get a glow-up but I'm just getting a glow-down.",
+            "Why am I like this? Anyway, my toast grew sentience.",
+            "I'm so tired, my bones are salty.",
+            "My bed is my safe space, and my cat is its overlord.",
+            "My last two brain cells just filed a complaint against me.",
+            "I’m in my villain era because my phone's battery died. No notes.",
+            "The sheer futility of it all. Anyway, I just got goated.",
+            "My laptop started judging me silently. I think it's a mood.",
+            "My brain is buffering. Please wait. My last two brain cells are fighting.",
+            "I whispered my problems to a chair and it's living rent-free in my head.",
+            "My plants are silently judging me. I think they're on my side, no cap.",
+            "I'm in my flop era, but my coffee is bussin'.",
+            "The sheer futility of it all. Anyway, I just want to eat pizza and sleep.",
+            "My headphones just asked for emotional support. I'm not okay.",
+            "My alarm clock filed a complaint. Fr.",
+            "My socks started a union. They demand a glow-up.",
+            "I'm in my villain era. I just want to eat pizza and sleep.",
+            "My main character moment just got ratioed by a mosquito.",
+            "This is giving me major sus vibes. I'm not okay.",
+            "Why am I like this? anyway... I'm a simp for my own chaos.",
+            "I'm trying to main character my way out of this. It's a bussin' move.",
+            "My reflection just called me mid. It's the sheer futility of it all.",
+            "My brain is buffering. Please wait. I'm dead.",
+            "Did I just get ratioed by my own thoughts? The toast grew sentience.",
+            "My headphones just asked for emotional support. I'm cooked.",
+            "The sheer futility of it all. I just want to eat pizza and sleep.",
+            "My last two brain cells are fighting and one of them is on my side, no cap.",
+            "My social battery is at 1% but my anxiety is at 💯. ",
+            "I’m in my flop era, but my plants are thriving. Slay. 💅",
+            "This is my villain arc, and the villain is me getting a good night's sleep.",
+            "My coffee has iced me out, no cap. I guess we're in a situationship.",
+            "My last two brain cells are fighting and one is singing 'Baby Shark'.",
+            "Just saw a dog with a backpack. I think I'm cooked.",
+            "My brain is buffering. Please wait. I’m giving.",
+            "I’m trying to main character my way out of this, but the plot is mid. 💀",
+            "That song is now living rent-free in my head. I have been evicted from my own thoughts.",
+            "I'm in a delusionship with my homework, and it's giving me trust issues.",
+            "Me: *casually existing*. The universe: vibe check.",
+            "I'm trying to get a glow-up but I'm just getting a glow-down.",
+            "Why am I like this? Anyway, my toast grew sentience.",
+            "I'm so tired, my bones are salty.",
+            "My bed is my safe space, and my cat is its overlord.",
+            "My last two brain cells just filed a complaint against me.",
+            "I’m in my villain era because my phone's battery died. No notes.",
+            "The sheer futility of it all. Anyway, I just got goated.",
+            "My laptop started judging me silently. I think it's a mood.",
+            "My brain is buffering. Please wait. My last two brain cells are fighting.",
+            "I whispered my problems to a chair and it's living rent-free in my head.",
+            "My plants are silently judging me. I think they're on my side, no cap.",
+            "I'm in my flop era, but my coffee is bussin'.",
+            "The sheer futility of it all. Anyway, I just want to eat pizza and sleep.",
+            "My headphones just asked for emotional support. I'm not okay.",
+            "My alarm clock filed a complaint. Fr.",
+            "My socks started a union. They demand a glow-up.",
+            "I'm in my villain era. I just want to eat pizza and sleep.",
+            "My main character moment just got ratioed by a mosquito.",
+            "This is giving me major sus vibes. I'm not okay.",
+            "Why am I like this? anyway... I'm a simp for my own chaos.",
+            "I'm trying to main character my way out of this. It's a bussin' move.",
+            "My reflection just called me mid. It's the sheer futility of it all.",
+            "My brain is buffering. Please wait. I'm dead.",
+            "Did I just get ratioed by my own thoughts? The toast grew sentience.",
+            "My headphones just asked for emotional support. I'm cooked.",
+            "The sheer futility of it all. I just want to eat pizza and sleep.",
+            "I am emotionally attached to this coffee cup.",
+            "My sleep schedule is now a work of abstract art.",
+            "I'm at a point where my brain says 'no' but my fingers say 'one more episode'.",
+            "This is my villain era. My superpower is procrastinating with extreme focus.",
+            "My spirit animal is a sloth who just discovered the internet.",
+            "I'm in a delusionship with my own productivity.",
+            "My last two brain cells are on opposite teams in a game of checkers.",
+            "I'm an introvert with an extrovert's playlist.",
+            "My life is a movie and the main character just got ratioed.",
+            "I've got a social battery of 1% and a WiFi signal to match.",
+            "My inner peace is a mess, but my outfit is fire.",
+            "I'm just a series of unfortunate events in a human suit.",
+            "My last two brain cells are playing tic-tac-toe and they both lost.",
+            "The only thing I'm good at is creating a crisis and then living through it.",
+            "My life is a constant state of 'I'll do it later'.",
+            "I'm in my villain era. I'm going to take over the world, but first, a nap.",
+            "My cat is judging my life choices. I think he's right.",
+            "My brain is buffering. Please wait. I'm in my flop era.",
+            "My last two brain cells are fighting and one of them is on my side, no cap.",
+            "My plants are silently judging me, and I'm a simp for them.",
+            "My alarm clock just filed a complaint against me. I'm cooked.",
+            "My social battery is at 1%. My life is giving.",
+            "My headphones just asked for emotional support. I am not okay.",
+            "I'm in a delusionship with my grades. They're giving me trust issues.",
+            "My coffee is a vibe and I'm just living rent-free in my own head.",
+            "My last two brain cells are fighting and one is a simp for the other.",
+            "The clouds are a mood. I'm in my flop era.",
+            "That song is now living rent-free in my head. I'm a prisoner.",
+            "My laptop started judging me. I think it's about my search history.",
+            "My headphones just asked for emotional support. I'm dead.",
+            "The sheer futility of it all. I'm not okay.",
+            "My alarm clock filed a complaint. I just want to eat pizza and sleep.",
+            "My socks started a union. They demand a glow-up.",
+            "I had a meeting with a ceiling fan. We're on opposing sides now.",
+            "I'm in my villain era. I just want to eat pizza and sleep.",
+            "My main character moment just got ratioed by a mosquito.",
+            "I'm in my flop era. I'm not okay.",
+            "My plants are silently judging me. I think they're on my side.",
+            "I'm in a delusionship with my motivation. We just broke up.",
+            "This is giving me major sus vibes. I'm not okay.",
+            "Why am I like this? anyway... I'm a simp for my own chaos.",
+            "I'm trying to main character my way out of this. It's a bussin' move.",
+            "My reflection just called me mid. It's the sheer futility of it all.",
+            "My brain is buffering. Please wait. I'm dead.",
+            "Did I just get ratioed by my own thoughts? The toast grew sentience.",
+            "My headphones just asked for emotional support. I'm cooked.",
+            "The sheer futility of it all. I just want to eat pizza and sleep.",
+            "I just found a crumb in my pocket. This is a vibe check.",
+            "My social battery is at 1% but my anxiety is at 💯. ",
+            "I’m in my flop era, but my plants are thriving. Slay. 💅",
+            "This is my villain arc, and the villain is me getting a good night's sleep.",
+            "My coffee has iced me out, no cap. I guess we're in a situationship.",
+            "My last two brain cells are fighting and one is singing 'Baby Shark'.",
+            "Just saw a dog with a backpack. I think I'm cooked.",
+            "My brain is buffering. Please wait. I’m giving.",
+            "I’m trying to main character my way out of this, but the plot is mid. 💀",
+            "That song is now living rent-free in my head. I have been evicted from my own thoughts.",
+            "I'm in a delusionship with my homework, and it's giving me trust issues.",
+            "Me: *casually existing*. The universe: vibe check.",
+            "I'm trying to get a glow-up but I'm just getting a glow-down.",
+            "Why am I like this? Anyway, my toast grew sentience.",
+            "I'm so tired, my bones are salty.",
+            "My bed is my safe space, and my cat is its overlord.",
+            "My last two brain cells just filed a complaint against me.",
+            "I’m in my villain era because my phone's battery died. No notes.",
+            "The sheer futility of it all. Anyway, I just got goated.",
+            "My laptop started judging me silently. I think it's a mood.",
+            "My brain is buffering. Please wait. My last two brain cells are fighting.",
+            "I whispered my problems to a chair and it's living rent-free in my head.",
+            "My plants are silently judging me. I think they're on my side, no cap.",
+            "I'm in my flop era, but my coffee is bussin'.",
+            "The sheer futility of it all. Anyway, I just want to eat pizza and sleep.",
+            "My headphones just asked for emotional support. I'm not okay.",
+            "My alarm clock filed a complaint. Fr.",
+            "My socks started a union. They demand a glow-up.",
+            "I'm in my villain era. I just want to eat pizza and sleep.",
+            "My main character moment just got ratioed by a mosquito.",
+            "This is giving me major sus vibes. I'm not okay.",
+            "Why am I like this? anyway... I'm a simp for my own chaos.",
+            "I'm trying to main character my way out of this. It's a bussin' move.",
+            "My reflection just called me mid. It's the sheer futility of it all.",
+            "My brain is buffering. Please wait. I'm dead.",
+            "Did I just get ratioed by my own thoughts? The toast grew sentience.",
+            "My headphones just asked for emotional support. I'm cooked.",
+            "The sheer futility of it all. I just want to eat pizza and sleep.",
+            "I'm in my flop era, but my plants are thriving. Slay. 💅",
+            "This is my villain arc, and the villain is me getting a good night's sleep.",
+            "My coffee has iced me out, no cap. I guess we're in a situationship.",
+            "My last two brain cells are fighting and one is singing 'Baby Shark'.",
+            "Just saw a dog with a backpack. I think I'm cooked.",
+            "My brain is buffering. Please wait. I’m giving.",
+            "I’m trying to main character my way out of this, but the plot is mid. 💀",
+            "That song is now living rent-free in my head. I have been evicted from my own thoughts.",
+            "I'm in a delusionship with my homework, and it's giving me trust issues.",
+            "Me: *casually existing*. The universe: vibe check.",
+            "I'm trying to get a glow-up but I'm just getting a glow-down.",
+            "Why am I like this? Anyway, my toast grew sentience.",
+            "I'm so tired, my bones are salty.",
+            "My bed is my safe space, and my cat is its overlord.",
+            "My last two brain cells just filed a complaint against me.",
+            "I’m in my villain era because my phone's battery died. No notes.",
+            "The sheer futility of it all. Anyway, I just got goated.",
+            "My laptop started judging me silently. I think it's a mood.",
+            "My brain is buffering. Please wait. My last two brain cells are fighting.",
+            "I whispered my problems to a chair and it's living rent-free in my head.",
+            "My plants are silently judging me. I think they're on my side, no cap.",
+            "I'm in my flop era, but my coffee is bussin'.",
+            "The sheer futility of it all. Anyway, I just want to eat pizza and sleep.",
+            "My headphones just asked for emotional support. I'm not okay.",
+            "My alarm clock filed a complaint. Fr.",
+            "My socks started a union. They demand a glow-up.",
+            "I'm in my villain era. I just want to eat pizza and sleep.",
+            "My main character moment just got ratioed by a mosquito.",
+            "This is giving me major sus vibes. I'm not okay.",
+            "Why am I like this? anyway... I'm a simp for my own chaos.",
+            "I'm trying to main character my way out of this. It's a bussin' move.",
+            "My reflection just called me mid. It's the sheer futility of it all.",
+            "My brain is buffering. Please wait. I'm dead.",
+            "Did I just get ratioed by my own thoughts? The toast grew sentience.",
+            "My headphones just asked for emotional support. I'm cooked.",
+            "The sheer futility of it all. I just want to eat pizza and sleep."
+        ];
+
+        const gradients = [
+            "linear-gradient(135deg, #A855F7, #EC4899)",
+            "linear-gradient(135deg, #10B981, #3B82F6)",
+            "linear-gradient(135deg, #F59E0B, #EF4444)",
+            "linear-gradient(135deg, #06B6D4, #F97316)",
+            "linear-gradient(135deg, #6366F1, #D946EF)"
+        ];
+
+        function getRandomElement(array) {
+            return array[Math.floor(Math.random() * array.length)];
+        }
+
+        function generateMeme() {
+            let memeText = "Loading";
+            memeOutput.textContent = memeText;
+            
+            setTimeout(() => {
+                const randomMeme = getRandomElement(memes);
+                memeOutput.textContent = randomMeme;
+                
+                if (!body.classList.contains('dark')) {
+                    const randomGradient = getRandomElement(gradients);
+                    body.style.background = randomGradient;
+                }
+            }, 500);
+        }
+
+        generateBtn.addEventListener("click", generateMeme);
+
+        memeOutput.addEventListener("click", () => {
+            navigator.clipboard.writeText(memeOutput.textContent).then(() => {
+                copyNotification.classList.add('opacity-100');
+                setTimeout(() => {
+                    copyNotification.classList.remove('opacity-100');
+                }, 1500);
+            }).catch(err => {
+                console.error('Failed to copy text: ', err);
+            });
+        });
+
+        themeToggle.addEventListener("click", () => {
+            body.classList.toggle('dark');
+            const toggleBall = themeToggle.querySelector('div');
+            toggleBall.classList.toggle('translate-x-5');
+        });
+    </script>
+</body>
+</html>
